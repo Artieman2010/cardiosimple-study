@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://cardiosimple-study.arthur-luksol.workers.dev; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Study dashboard · CardioSimple</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap wide">
+  <header class="top">
+    <div class="mark" aria-hidden="true">♥</div>
+    <h1>Study dashboard</h1>
+    <div class="spacer"></div>
+    <span id="lockinfo" class="small muted hidden"></span>
+    <button id="refresh" class="ghost small hidden" type="button">Refresh</button>
+    <button id="lock" class="ghost small hidden" type="button">Lock</button>
+  </header>
+
+  <section id="login" class="card" aria-labelledby="login-h">
+    <h2 id="login-h">Researcher sign-in</h2>
+    <p class="muted">Names and emails are decrypted here, on this computer, using your passphrase. The server cannot read them.</p>
+    <form id="loginform">
+      <label class="field" for="pass">Passphrase</label>
+      <input id="pass" type="password" autocomplete="current-password" spellcheck="false" required>
+      <p id="loginerr" class="error hidden" role="alert"></p>
+      <div class="gap"></div>
+      <button id="loginbtn" type="submit" class="block">Unlock</button>
+    </form>
+    <p class="small muted mt-s">The dashboard locks after 15 minutes without activity and when the tab closes. Nothing is saved in this browser.</p>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="tiles" id="tiles"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Cohort fitness by week</h3>
+        <p class="small muted">Middle value (median) of each person's session METs that week</p>
+        <div class="chart" id="c-weekly"></div>
+      </div>
+      <div class="card">
+        <h3>Sessions logged per week</h3>
+        <p class="small muted">Completed workouts, all participants</p>
+        <div class="chart" id="c-sessions"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>METs by exercise</h3>
+      <p class="small muted">Average METs each machine was done at. Strength METs are estimates (about 3.5, from the Compendium of Physical Activities), not measured.</p>
+      <div class="chart" id="c-exercise"></div>
+      <details><summary>Show as a table</summary><div class="tablewrap" id="t-exercise"></div></details>
+    </div>
+
+    <div class="card">
+      <h3>By group</h3>
+      <div class="tablewrap" id="t-category"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h3>Participants</h3>
+        <div class="spacer"></div>
+        <label class="check small"><input type="checkbox" id="withnames"> <span>Include names and emails in export</span></label>
+        <button id="export" class="ghost small" type="button">Download CSV</button>
+      </div>
+      <p class="small muted">METs change = median of their last two weeks of sessions minus median of their first two weeks. Click a row for detail.</p>
+      <div class="tablewrap" id="t-people"></div>
+    </div>
+
+    <div class="card hidden" id="detail"></div>
+
+    <div class="card">
+      <details id="auditbox"><summary>Access log</summary><div class="tablewrap" id="t-audit"></div></details>
+    </div>
+  </main>
+</div>
+<div class="tip hidden" id="tip" role="status"></div>
+<script type="module" src="assets/dashboard.js"></script>
+</body>
+</html>

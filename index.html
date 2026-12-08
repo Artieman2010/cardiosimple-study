@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://cardiosimple-study.arthur-luksol.workers.dev; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Join the CardioSimple Faculty Fitness Study</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true">♥</div>
+    <h1>CardioSimple Faculty Fitness Study</h1>
+  </header>
+
+  <section id="intro">
+    <div class="card">
+      <h2>Does steady exercise raise your fitness?</h2>
+      <p>We are a student team studying whether faculty and staff who exercise with the CardioSimple app get fitter over the
+        study. We measure fitness in <b>METs</b> (how hard your body can work). The app works out METs from the machines you use and the levels you reach.</p>
+      <p class="muted">You do not need to be in cardiac rehab. Most people in this study are simply exercising.</p>
+    </div>
+
+    <div class="card">
+      <h3>How it works</h3>
+      <ol class="steps">
+        <li>Fill in the short form below. You get a <b>study code</b>.</li>
+        <li>Install <a href="https://apps.apple.com/app/id6748622467" rel="noopener">CardioSimple</a> on your iPhone and enter the code.
+          Or open this page on your iPhone and tap <b>Open in CardioSimple</b>.</li>
+        <li>Exercise as you normally would, logging your workouts in the app. After each workout the app sends a few numbers to the study.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>What we collect, and what we don't</h3>
+      <p><b>From this form:</b> your name and email, so we can contact you about the study. They are encrypted in your
+        browser before they are sent. Only the study lead, with a private passphrase, can read them.</p>
+      <p><b>From the app, after each workout:</b> the date, minutes, METs, average heart rate, and which machines or exercises you
+        did, with their levels and reps.</p>
+      <p><b>Never collected:</b> your location, health records, medications, diagnoses, camera images, or anything you say to the voice coach.</p>
+      <details>
+        <summary>Full consent information</summary>
+        <p><b>Taking part is voluntary.</b> It has nothing to do with your job, evaluation or standing at school. You can stop at any time
+          by tapping <i>Leave study</i> in the app (Profile, then Study). You can also email the study team. You may ask
+          for all of your data to be deleted.</p>
+        <p><b>Risks.</b> Exercise has some risk. If you have a heart condition, high blood pressure, or have not exercised in a while,
+          ask your doctor before you start. The app tells you to stop if your blood pressure is 160/100 or higher. Stop
+          right away and get help if you have chest pain, unusual shortness of breath, dizziness or fainting. This study
+          gives no medical advice and nobody monitors your workouts as they happen.</p>
+        <p><b>Privacy.</b> Your study data is stored under a random code, not your name. The study database is on encrypted
+          cloud storage and only the study lead can open it. Every time someone looks at the data, it is logged. Results are reported only as
+          group totals, so nobody can be picked out. When the study ends, names and emails are deleted.</p>
+        <p><b>Benefits.</b> You may become fitter. You also help show whether a simple app can help people exercise more.</p>
+        <p class="small muted">Consent version faculty-2026-12.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="signup" class="card" aria-labelledby="signup-h">
+    <h2 id="signup-h">Sign up</h2>
+    <form id="form" novalidate autocomplete="on">
+      <label class="field" for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required maxlength="80">
+
+      <label class="field" for="email">School email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="120" inputmode="email">
+
+      <label class="field" id="cat-l">Which best describes you?</label>
+      <div class="choices" role="radiogroup" aria-labelledby="cat-l">
+        <label class="choice"><input type="radio" name="category" value="just_exercise" checked>
+          <div><b>Just exercising</b><span>I'm not in a cardiac rehab program</span></div></label>
+        <label class="choice"><input type="radio" name="category" value="rehab_outpatient">
+          <div><b>In cardiac rehab now</b><span>I go to an outpatient cardiac rehab program</span></div></label>
+        <label class="choice"><input type="radio" name="category" value="rehab_maintenance">
+          <div><b>Finished cardiac rehab</b><span>I completed a rehab program and keep exercising on my own</span></div></label>
+      </div>
+
+      <label class="field" id="age-l">Age</label>
+      <div class="row-choices" role="radiogroup" aria-labelledby="age-l">
+        <label class="choice"><input type="radio" name="age_band" value="under_40"> Under 40</label>
+        <label class="choice"><input type="radio" name="age_band" value="40_49"> 40–49</label>
+        <label class="choice"><input type="radio" name="age_band" value="50_59"> 50–59</label>
+        <label class="choice"><input type="radio" name="age_band" value="60_69"> 60–69</label>
+        <label class="choice"><input type="radio" name="age_band" value="70_plus"> 70+</label>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="mt">
+        <label class="check"><input type="checkbox" id="adult"> <span>I am 18 or older.</span></label>
+        <label class="check"><input type="checkbox" id="consent"> <span>I have read the information above and agree to take part. I know I can stop at any time.</span></label>
+      </div>
+
+      <p id="err" class="error hidden" role="alert"></p>
+      <button id="submit" class="block" type="submit">Get my study code</button>
+      <p class="small muted mt-s">Your name and email are encrypted on this device before anything is sent.</p>
+    </form>
+  </section>
+
+  <section id="done" class="card hidden" aria-live="polite">
+    <h2>You're in. Thank you!</h2>
+    <p>Your study code:</p>
+    <div class="code" id="code"></div>
+    <p class="muted small">Write this down or take a screenshot. Treat it like a password: it links your workouts to the study.</p>
+    <a id="open" class="btn block" href="#">Open in CardioSimple</a>
+    <div class="gap"></div>
+    <a class="btn ghost block" href="https://apps.apple.com/app/id6748622467" rel="noopener">Get CardioSimple from the App Store</a>
+    <h3 class="mt">On a computer?</h3>
+    <p>On your iPhone, open CardioSimple and tap <b>Profile</b>, then <b>Study</b>. Enter the code above.
+      If you are setting up the app for the first time, there is a place for the code on the first screen.</p>
+  </section>
+
+  <footer>
+    <p id="contact"></p>
+    <p>CardioSimple is a wellness app, not a medical device. It does not diagnose or treat any condition.</p>
+  </footer>
+</div>
+<script type="module" src="assets/form.js"></script>
+</body>
+</html>
