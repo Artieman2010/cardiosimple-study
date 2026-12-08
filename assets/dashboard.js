@@ -46,8 +46,10 @@ const median = (xs) => {
 };
 
 // ---------- API ----------
-async function api(method, path) {
-  const res = await fetch(API_BASE + path, { method, headers: { Authorization: `Bearer ${token}` } });
+async function api(method, path, payload) {
+  const headers = { Authorization: `Bearer ${token}` };
+  if (payload !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(API_BASE + path, { method, headers, body: payload === undefined ? undefined : JSON.stringify(payload) });
   if (res.status === 401) { lock('Signed out. Please unlock again.'); throw new Error('unauthorized'); }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
@@ -122,6 +124,21 @@ async function load() {
     $('app').style.opacity = '';
   }
 }
+$('goalform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const n = parseInt($('goal').value, 10);
+  if (!(n >= 1 && n <= 1000)) return;
+  $('goalbtn').disabled = true;
+  try {
+    const r = await api('POST', '/v1/admin/settings', { target_sessions: n });
+    $('goalnote').textContent = `Saved: ${r.target_sessions} sessions. Participants' apps pick it up the next time they open the app.`;
+    await load();
+  } catch (ex) {
+    $('goalnote').textContent = `Could not save: ${ex.message}`;
+  } finally {
+    $('goalbtn').disabled = false;
+  }
+});
 $('auditbox').addEventListener('toggle', () => { if ($('auditbox').open) loadAudit(); });
 
 function render() {
@@ -133,7 +150,9 @@ function render() {
     tile('Connected', `${t.connected}`, `${t.registered} signed up · ${t.withdrawn} left`),
     tile('Active in last 14 days', `${t.active_14d}`, 'logged at least one workout'),
     tile('Workouts logged', t.sessions.toLocaleString(), `${Math.round(t.minutes / 60).toLocaleString()} hours in total`),
+    tile('Reached the goal', `${t.reached_target ?? 0}`, `of ${t.connected} connected · goal ${t.target_sessions} sessions`),
   );
+  if (document.activeElement !== $('goal')) $('goal').value = t.target_sessions;
 
   lineChart($('c-weekly'), data.cohort_weekly.map((w) => ({ x: w.week, y: w.median_mets, n: w.people })), {
     yLabel: 'METs', tip: (d) => [`${fmt(d.y)} METs`, `Week of ${fmtDate(d.x)} · ${d.n} ${d.n === 1 ? 'person' : 'people'}`],
@@ -163,17 +182,25 @@ function render() {
 
   const people = [...data.participants].sort((a, b) => (b.last_session || '').localeCompare(a.last_session || ''));
   $('t-people').replaceChildren(table(
-    ['Name', 'Group', 'Age', 'Status', { t: 'Workouts', num: 1 }, { t: 'Weeks', num: 1 }, { t: 'Early METs', num: 1 }, { t: 'Recent METs', num: 1 }, { t: 'Change', num: 1 }, { t: 'Activity METs', num: 1 }, 'Last workout'],
+    ['Name', 'Group', 'Age', 'Status', { t: 'Workouts', num: 1 }, { t: 'Weeks', num: 1 }, { t: 'Early METs', num: 1 }, { t: 'Recent METs', num: 1 }, { t: 'Change', num: 1 }, { t: 'Activity METs', num: 1 }, { t: 'In zone', num: 1 }, { t: 'BP before → after', num: 1 }, { t: 'Food score', num: 1 }, { t: 'Meds taken', num: 1 }, 'Last workout'],
     people.map((p) => [
       el('div', {}, el('div', {}, names.get(p.code)?.name || ''), el('div', { class: 'small muted' }, names.get(p.code)?.email || '')),
       CATEGORY[p.category] || p.category, AGE[p.age_band] || '—',
       el('span', { class: `pill ${p.status}` }, p.status),
-      p.sessions, p.active_weeks, fmt(p.early_mets), fmt(p.late_mets), changeCell(p.mets_change),
+      `${p.sessions} / ${p.target_sessions ?? t.target_sessions}`, p.active_weeks, fmt(p.early_mets), fmt(p.late_mets), changeCell(p.mets_change),
       p.baseline_dasi_mets != null ? `${fmt(p.baseline_dasi_mets)} → ${fmt(p.latest_dasi_mets)}` : '—',
+      p.avg_in_zone_pct != null ? `${Math.round(p.avg_in_zone_pct)}%` : '—',
+      p.avg_pre_sys != null || p.avg_post_sys != null ? `${bp(p.avg_pre_sys, p.avg_pre_dia)} → ${bp(p.avg_post_sys, p.avg_post_dia)}` : '—',
+      p.avg_food_score != null ? fmt(p.avg_food_score, 0) : '—',
+      p.med_adherence_pct != null ? `${p.med_adherence_pct}%` : '—',
       p.last_session ? `${fmtDate(p.last_session)} (${p.days_since_last}d)` : '—',
     ]),
     (i) => showDetail(people[i]),
   ));
+}
+
+function bp(s, d) {
+  return s != null && d != null ? `${Math.round(s)}/${Math.round(d)}` : '—';
 }
 
 function changeCell(v) {
@@ -217,9 +244,22 @@ async function showDetail(p) {
     el('h3', { class: 'mt' }, 'Session METs over time'), chartBox,
     el('h3', { class: 'mt' }, 'Workouts'),
     el('div', { class: 'tablewrap' }, table(
-      ['Date', { t: 'Minutes', num: 1 }, { t: 'METs', num: 1 }, { t: 'Avg HR', num: 1 }, { t: 'Reps', num: 1 }, 'Exercises'],
-      [...d.sessions].reverse().map((s) => [fmtDate(s.session_date), fmt(s.minutes, 0), fmt(s.session_mets), fmt(s.avg_hr, 0), s.total_reps ?? '—',
-        (exBySession.get(s.id) || []).map((e) => `${e.name}${e.level ? ` (${e.level})` : ''}${e.mets ? ` ${fmt(e.mets)} METs` : ''}${e.reps ? ` ×${e.reps}` : ''}`).join(', ') || '—']),
+      ['#', 'Date', { t: 'Minutes', num: 1 }, { t: 'METs', num: 1 }, { t: 'Avg / max HR', num: 1 }, { t: 'In zone', num: 1 }, { t: 'BP before', num: 1 }, { t: 'BP after', num: 1 }, { t: 'Effort (RPE)', num: 1 }, 'Symptoms', 'Notes', { t: 'Reps', num: 1 }, 'Exercises'],
+      [...d.sessions].reverse().map((s) => [s.session_number ?? '', fmtDate(s.session_date), fmt(s.minutes, 0), fmt(s.session_mets),
+        s.avg_hr != null ? `${fmt(s.avg_hr, 0)} / ${fmt(s.max_hr, 0)}` : '—',
+        s.in_zone_pct != null ? `${Math.round(s.in_zone_pct)}%` : '—',
+        bp(s.pre_sys, s.pre_dia), bp(s.post_sys, s.post_dia), s.post_rpe ?? '—',
+        [s.pre_symptoms && `before: ${s.pre_symptoms}`, s.post_symptoms && `after: ${s.post_symptoms}`].filter(Boolean).join(' · ') || '—',
+        [s.ended_early === 1 && 'ended early', s.watch_used === 1 && 'watch', s.part_of_day].filter(Boolean).join(', ') || '—',
+        s.total_reps ?? '—',
+        (exBySession.get(s.id) || []).map((e) => `${e.name}${e.level ? ` (${e.level})` : ''}${e.mets ? ` ${fmt(e.mets)} METs` : ''}${e.reps ? ` ×${e.reps}` : ''}${e.weight_kg ? ` @${fmt(e.weight_kg, 0)} kg` : ''}${e.avg_hr ? ` ♥${fmt(e.avg_hr, 0)}` : ''}`).join(', ') || '—']),
+    )),
+    el('h3', { class: 'mt' }, 'Day by day'),
+    el('div', { class: 'tablewrap' }, table(
+      ['Day', { t: 'Meals', num: 1 }, { t: 'Food score', num: 1 }, { t: 'Calories', num: 1 }, { t: 'Sodium mg', num: 1 }, { t: 'Meds taken', num: 1 }, { t: 'Weight kg', num: 1 }, { t: 'Resting BP', num: 1 }, { t: 'Resting HR', num: 1 }, { t: 'Workouts', num: 1 }],
+      [...(d.daily || [])].reverse().map((x) => [fmtDate(x.day), x.meals ?? '—', fmt(x.food_score, 0), fmt(x.calories, 0), fmt(x.sodium_mg, 0),
+        x.meds_due ? `${x.meds_taken ?? 0} of ${x.meds_due}` : '—', fmt(x.weight_kg, 1), bp(x.rest_sys, x.rest_dia), x.rest_hr ?? '—',
+        `${x.sessions_done ?? 0}${x.scheduled_day === 1 ? ' (training day)' : ''}`]),
     )),
   );
   lineChart(chartBox, d.sessions.filter((s) => s.session_mets != null).map((s) => ({ x: s.session_date, y: s.session_mets })), {
@@ -245,6 +285,7 @@ $('export').addEventListener('click', async () => {
   download(`participants-${stamp}.csv`, csv(pRows));
   download(`sessions-${stamp}.csv`, csv(x.sessions));
   download(`exercises-${stamp}.csv`, csv(x.exercises));
+  if (x.daily_logs?.length) download(`daily-${stamp}.csv`, csv(x.daily_logs));
 });
 function csv(rows) {
   if (!rows.length) return '';

@@ -36,6 +36,17 @@
   <main id="app" class="hidden">
     <div class="tiles" id="tiles"></div>
 
+    <div class="card">
+      <form id="goalform" class="toolbar">
+        <h3>Study goal</h3>
+        <div class="spacer"></div>
+        <label class="small" for="goal">Sessions each participant aims for</label>
+        <input id="goal" type="number" min="1" max="1000" step="1" required style="width:6em">
+        <button id="goalbtn" type="submit" class="ghost small">Save</button>
+      </form>
+      <p class="small muted" id="goalnote">Participants' apps pick up a new goal the next time they open the app.</p>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <h3>Cohort fitness by week</h3>
